@@ -38,10 +38,28 @@ fn main() {
 }
 #[cfg(not(target_os = "windows"))]
 {
-  println!("cargo:include={}/include", dest.display());
-  println!("cargo:lib_path={}/lib", dest.display());
-  println!("cargo:lib={}/lib/libopus.a", dest.display());
-  println!("cargo:rustc-link-search=native={}/lib", dest.display());
+  let include_dir = dest.join("include");
+  let mut lib_dir = dest.join("lib");
+  let mut lib_path = lib_dir.join("libopus.a");
+  if !lib_path.exists() {
+    let lib64_dir = dest.join("lib64");
+    let lib64_path = lib64_dir.join("libopus.a");
+    if lib64_path.exists() {
+      lib_dir = lib64_dir;
+      lib_path = lib64_path;
+    } else {
+      let build_dir = dest.join("build");
+      let build_path = build_dir.join("libopus.a");
+      if build_path.exists() {
+        lib_dir = build_dir;
+        lib_path = build_path;
+      }
+    }
+  }
+  println!("cargo:include={}", include_dir.display());
+  println!("cargo:lib_path={}", lib_dir.display());
+  println!("cargo:lib={}", lib_path.display());
+  println!("cargo:rustc-link-search=native={}", lib_dir.display());
 }
   println!("cargo:rustc-link-lib=static=opus");
 }
