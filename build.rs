@@ -26,7 +26,10 @@ fn main() {
     .define("OPUS_ENABLE_FLOAT_API", "ON")
     .define("OPUS_INSTALL_PKG_CONFIG_MODULE", "ON")
     .define("OPUS_INSTALL_CMAKE_CONFIG_MODULE", "ON")
-    .define("CMAKE_INTERPROCEDURAL_OPTIMIZATION", "TRUE")
+    // Disable IPO/LTO to avoid GCC LTO objects that rust-lld cannot consume.
+    .define("CMAKE_INTERPROCEDURAL_OPTIMIZATION", "FALSE")
+    // Ensure we always emit PIC objects so linking into a PIE works reliably.
+    .define("CMAKE_POSITION_INDEPENDENT_CODE", "ON")
     .build();
   println!("cargo:root={}", dest.display());
 #[cfg(target_os = "windows")]
